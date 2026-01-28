@@ -1,0 +1,59 @@
+services:
+  # 1. Production Web App
+  app:
+    build:
+      context: .              # Root folder (needed to copy code)
+      dockerfile: Docker/Dockerfile
+    container_name: debjit-prod-app
+    restart: always
+    ports:
+      - "81:8080"
+      - "445:8443"
+    environment:
+      - APP_ENV=production
+      - AUTORUN_ENABLED=true #We disablle this as autorun should be false.
+      - PHP_OPCACHE_ENABLE=1
+      # - SSL_MODE=full #default off
+    env_file:
+      - .env
+    depends_on:
+      - pgsql
+      - redis
+    networks:
+      - prod-network
+
+  # 2. PostgreSQL
+  pgsql:
+    image: postgres:17
+    container_name: debjit-prod-pgsql
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5435:5432" # Maps your server's port 5432 to the container's 5432
+    volumes:
+      - pgsql_prod_data:/var/lib/postgresql/data
+    networks:
+      - prod-network
+
+  # 3. Redis
+  redis:
+    image: redis:alpine
+    container_name: debjit-prod-redis
+    restart: always
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - prod-network
+
+volumes:
+  pgsql_prod_data:
+  redis_prod_data:
+
+networks:
+  prod-network:
+    driver: bridge
