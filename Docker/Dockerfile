@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y curl && \
     curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y nodejs
 
-COPY . .
+# COPY . .
+COPY --chown=www-data:www-data . .
 
 # 1. Install Composer dependencies
 ENV COMPOSER_ALLOW_SUPERUSER=1
@@ -43,7 +44,8 @@ USER root
 RUN install-php-extensions intl gd exif
 
 # 2. Copy application code
-COPY . .
+# COPY . .
+COPY --chown=www-data:www-data . .
 
 # 3. Copy built assets from builder stage
 COPY --from=asset-builder /app/public/build ./public/build
